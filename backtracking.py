@@ -1,7 +1,6 @@
 import time
 
 
-# Get subgrid (box) dimensions based on grid size
 def get_box_dimensions(size: int) -> tuple[int, int]:
     box_map = {
         4: (2, 2),
@@ -13,7 +12,6 @@ def get_box_dimensions(size: int) -> tuple[int, int]:
     return box_map[size]
 
 
-# Check if a number is valid
 def valid(board: list[list[int]], num: int, pos: tuple[int, int]) -> bool:
     size = len(board)
     box_rows, box_cols = get_box_dimensions(size)
@@ -37,7 +35,7 @@ def valid(board: list[list[int]], num: int, pos: tuple[int, int]) -> bool:
     return True
 
 
-# Check the initial board
+
 def is_initial_board_valid(board: list[list[int]]) -> bool:
     size = len(board)
     if size not in (4, 6, 9) or any(len(row) != size for row in board):
@@ -54,7 +52,6 @@ def is_initial_board_valid(board: list[list[int]]) -> bool:
     return True
 
 
-# Find the best empty cell (MRV: cell with fewest valid options)
 def find_best_empty(board: list[list[int]]):
     size = len(board)
     best = None
@@ -73,7 +70,6 @@ def find_best_empty(board: list[list[int]]):
     return best
 
 
-# Print the Sudoku board
 def print_board(board: list[list[int]]) -> None:
     size = len(board)
     box_rows, box_cols = get_box_dimensions(size)
@@ -90,7 +86,6 @@ def print_board(board: list[list[int]]) -> None:
         print(" ".join(row))
 
 
-# Solve Sudoku using Backtracking (preserves step prints and adds detailed tracking)
 def _solve(
     board: list[list[int]],
     show_steps: bool,
@@ -161,7 +156,6 @@ def _solve(
     return False
 
 
-# Start the solving process and return detailed result dictionary
 def solve_with_details(
     board: list[list[int]],
     show_steps: bool = False,
@@ -219,6 +213,5 @@ def solve_with_details(
     }
 
 
-# Keep backward-compatible bool return while also exposing details via solve_with_details
 def solve(board: list[list[int]], show_steps: bool = False) -> bool:
     return solve_with_details(board, show_steps=show_steps, record_steps=False)["solved"]

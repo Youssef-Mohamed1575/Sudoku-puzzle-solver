@@ -20,7 +20,6 @@ DEFAULT_PARAMS = {
 
 
 
-# Free (empty) cell positions of each row, and the digits missing from each row
 def analyse_puzzle(board: list[list[int]]) -> tuple[list[list[int]], list[list[int]]]:
     size = len(board)
     free_cols = []
@@ -32,8 +31,6 @@ def analyse_puzzle(board: list[list[int]]) -> tuple[list[list[int]], list[list[i
     return free_cols, missing
 
 
-# Digits that are already fixed (given) in each column and each box.
-# Used to make the initial population smarter than pure random.
 def build_given_sets(board: list[list[int]]) -> tuple[list[set[int]], list[set[int]]]:
     size = len(board)
     box_rows, box_cols = get_box_dimensions(size)
@@ -180,12 +177,11 @@ def _evolve(
         stats["evaluations"] += 1
         return count_conflicts(chrom, boxes)
 
-    # Initial population
     population = [random_chromosome(board, free_cols, missing, rng, given_sets) for _ in range(pop_size)]
     scored = sorted(((evaluate(c), c) for c in population), key=lambda x: x[0])
 
-    best_conflicts, best_chrom = scored[0][0], scored[0][1]   # best ever seen (global)
-    run_best = best_conflicts                                  # best since the last restart
+    best_conflicts, best_chrom = scored[0][0], scored[0][1]
+    run_best = best_conflicts
     last_improve_gen = 0
 
     for gen in range(params["max_generations"] + 1):
@@ -217,14 +213,12 @@ def _evolve(
             print("Generation {}: best conflicts = {}, avg = {:.2f}".format(gen, gen_best, avg_conflicts))
             print_board(gen_chrom)
 
-        # Solved
         if gen_best == 0:
             return gen_chrom
 
         if gen == params["max_generations"]:
             break
 
-        # Stagnation -> partial restart (keep the best, re-randomise the rest)
         if gen - last_improve_gen >= params["stagnation_limit"]:
             stats["restarts"] += 1
             keep = max(1, int(pop_size * params["restart_keep_ratio"]))
@@ -239,7 +233,6 @@ def _evolve(
                 print("\nRESTART at generation {} (no improvement)".format(gen))
             continue
 
-        # Build next generation: elitism + selection + crossover + mutation
         next_gen = [(s[0], s[1]) for s in scored[:elite_size]]
         while len(next_gen) < pop_size:
             p1 = tournament_select(scored, params["tournament_size"], rng)
@@ -252,7 +245,6 @@ def _evolve(
 
             mutate(child, free_cols, params["mutation_rate"], rng)
 
-            # Optional hook: a local-search step here turns this GA into a Memetic Algorithm
             if local_search is not None:
                 child = local_search(child, board, rng)
 

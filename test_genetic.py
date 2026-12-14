@@ -12,12 +12,12 @@ board = [
     [0, 4, 9, 2, 0, 6, 0, 0, 7],
 ]
 
-original = [r[:] for r in board]   # solve() fills `board` in place, so keep a pristine copy
+original = [r[:] for r in board]
 
 print("Current Sudoku:")
 print_board(board)
 
-# Same simple call as the backtracking test (returns True / False)
+
 result = solve(board)
 
 if result:
@@ -27,7 +27,7 @@ if result:
 else:
     print("\nNo Solution Found!")
 
-# Detailed call: metrics and per-generation steps
+
 board_detailed = [
     [7, 8, 0, 4, 0, 0, 1, 2, 0],
     [6, 0, 0, 0, 7, 5, 0, 0, 9],
@@ -44,7 +44,7 @@ metrics = {k: v for k, v in details["metrics"].items() if not k.startswith("hist
 print("\nMetrics:", metrics)
 print("Recorded steps count:", len(details["steps"]))
 
-# GA parameters can be changed per call, e.g. a bigger population and a fixed seed
+
 tuned = solve_with_details(
     [r[:] for r in original], population_size=500, mutation_rate=0.2, seed=42
 )
